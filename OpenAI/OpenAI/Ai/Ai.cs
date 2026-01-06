@@ -304,6 +304,36 @@ namespace OpenAI
                 //if (trackingchoice >= 1) Helpfunctions.Instance.ErrorLog("discovering using suboptimal choice..." + trackingchoice);
             }
 
+            // Try LLM for discover/tracking choice before random fallback
+            if (trackingchoice == 0)
+            {
+                try
+                {
+                    int numChoices = Handmanager.Instance.getNumberChoices();
+                    if (numChoices >= 1)
+                    {
+                        // Get card names for discover options
+                        List<string> cardNames = new List<string>();
+                        for (int i = 1; i <= numChoices; i++)
+                        {
+                            cardNames.Add("Option " + i); // Placeholder - would need actual card names
+                        }
+
+                        int llmChoice = LLMBridge.Instance.GetDiscoverChoice(cardNames, mainTurnSimulator.bestboard);
+                        if (llmChoice >= 1 && llmChoice <= numChoices)
+                        {
+                            trackingchoice = llmChoice;
+                            trackingstatus = 5; // LLM choice
+                            Helpfunctions.Instance.ErrorLog("[LLM] Discover choice: " + llmChoice);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Helpfunctions.Instance.ErrorLog("[LLM] Discover error, using random: " + ex.Message);
+                }
+            }
+
             if (trackingchoice == 0)
             {
                 //random card

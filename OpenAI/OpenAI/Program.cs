@@ -192,50 +192,74 @@ namespace OpenAI
             Helpfunctions.Instance.writeToBuffer(Hrtprozis.Instance.deckName + ";" + ownName + ";" + enemName + ";");
             Helpfunctions.Instance.writeBufferToDeckFile();
 
-            if (Mulligan.Instance.hasmulliganrules(ownName, enemName))
-            {
-                bool hascoin = false;
-                List<Mulligan.CardIDEntity> celist = new List<Mulligan.CardIDEntity>();
+            // Build card list for mulligan
+            bool hascoin = false;
+            List<Mulligan.CardIDEntity> celist = new List<Mulligan.CardIDEntity>();
 
-                foreach (var item in list)
+            foreach (var item in list)
+            {
+                Helpfunctions.Instance.ErrorLog("cards on hand for mulligan: " + item.CardId);
+                if (item.CardId != "GAME_005")// dont mulligan coin
                 {
-                    Helpfunctions.Instance.ErrorLog("cards on hand for mulligan: " + item.CardId);
-                    if (item.CardId != "GAME_005")// dont mulligan coin
-                    {
-                        celist.Add(new Mulligan.CardIDEntity(item.CardId, item.EntityId));
-                    }
-                    else
-                    {
-                        hascoin = true;
-                    }
+                    celist.Add(new Mulligan.CardIDEntity(item.CardId, item.EntityId));
                 }
-                if (celist.Count >= 4) hascoin = true;
-                List<int> mullentities = Mulligan.Instance.whatShouldIMulligan(celist, ownName, enemName, hascoin);
-                foreach (var item in list)
+                else
                 {
-                    if (mullentities.Contains(item.EntityId))
+                    hascoin = true;
+                }
+            }
+            if (celist.Count >= 4) hascoin = true;
+
+            // Try LLM-powered mulligan first
+            List<int> mullentities = null;
+            try
+            {
+                mullentities = LLMBridge.Instance.GetMulliganAdvice(celist, ownName, enemName, hascoin);
+                if (mullentities != null)
+                {
+                    Helpfunctions.Instance.ErrorLog("[LLM] Using LLM mulligan advice");
+                }
+            }
+            catch (Exception ex)
+            {
+                Helpfunctions.Instance.ErrorLog("[LLM] Mulligan error, falling back: " + ex.Message);
+            }
+
+            // Fall back to existing mulligan rules
+            if (mullentities == null)
+            {
+                if (Mulligan.Instance.hasmulliganrules(ownName, enemName))
+                {
+                    mullentities = Mulligan.Instance.whatShouldIMulligan(celist, ownName, enemName, hascoin);
+                    Helpfunctions.Instance.ErrorLog("Using custom mulligan rules");
+                }
+                else
+                {
+                    // Default mulligan logic
+                    mullentities = new List<int>();
+                    foreach (var item in list)
                     {
-                        Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId) + " because of your rules");
-                        //toggle this card
-                        e.replace_list.Add(item);
+                        if (item.Cost >= 4)
+                        {
+                            Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId) + " because it cost is >= 4.");
+                            mullentities.Add(item.EntityId);
+                        }
+                        if (item.CardId == "EX1_308" || item.CardId == "EX1_622" || item.CardId == "EX1_005")
+                        {
+                            Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId) + " because it is soulfire or shadow word: death");
+                            mullentities.Add(item.EntityId);
+                        }
                     }
                 }
             }
-            else
-            {
-                foreach (var item in list)
-                {
-                    if (item.Cost >= 4)
-                    {
-                        Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId) + " because it cost is >= 4.");
 
-                        e.replace_list.Add(item);
-                    }
-                    if (item.CardId == "EX1_308" || item.CardId == "EX1_622" || item.CardId == "EX1_005")
-                    {
-                        Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId) + " because it is soulfire or shadow word: death");
-                        e.replace_list.Add(item);
-                    }
+            // Apply mulligan decisions
+            foreach (var item in list)
+            {
+                if (mullentities.Contains(item.EntityId))
+                {
+                    Helpfunctions.Instance.ErrorLog("Rejecting Mulligan Card " + HSRangerLib.CardDefDB.Instance.GetCardEnglishName(item.CardId));
+                    e.replace_list.Add(item);
                 }
             }
 

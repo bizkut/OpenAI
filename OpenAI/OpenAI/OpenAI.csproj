@@ -63,6 +63,8 @@
     <Compile Include="Ai\Enums.cs" />
     <Compile Include="Ai\Handmanager.cs" />
     <Compile Include="Ai\Hrtprozis.cs" />
+    <Compile Include="Ai\LLMBridge.cs" />
+    <Compile Include="Ai\LLMSettings.cs" />
     <Compile Include="Ai\Minion.cs" />
     <Compile Include="Ai\MiniSimulator.cs" />
     <Compile Include="Ai\MiniSimulatorNextTurn.cs" />

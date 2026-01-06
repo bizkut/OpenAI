@@ -287,7 +287,8 @@
         WARRIOR = 10,
         DREAM = 11,
         NEUTRAL = 12,
-        ALL = 13
+        WHIZBANG = 13,
+        DEMONHUNTER = 14
     }
 
     public enum TAG_RACE
@@ -364,7 +365,49 @@
         GANGS = 25,
         GANGS_RESERVE = 26,
         UNGORO = 27,
-    }
+    
+        ALTERAC_VALLEY = 1000,
+        BASIC = 1001,
+        BATTLEGROUNDS = 1002,
+        BATTLE_OF_THE_BANDS = 1003,
+        BLACK_TEMPLE = 1004,
+        BOOMSDAY = 1005,
+        DALARAN = 1006,
+        DARKMOON_FAIRE = 1007,
+        DEMON_HUNTER_INITIATE = 1008,
+        DRAGONS = 1009,
+        EMERALD_DREAM = 1010,
+        EVENT = 1011,
+        GILNEAS = 1012,
+        GVG = 1013,
+        ICECROWN = 1014,
+        ISLAND_VACATION = 1015,
+        LEGACY = 1016,
+        LETTUCE = 1017,
+        LOOTAPALOOZA = 1018,
+        NAXX = 1019,
+        PATH_OF_ARTHAS = 1020,
+        PET = 1021,
+        PLACEHOLDER_202204 = 1022,
+        RETURN_OF_THE_LICH_KING = 1023,
+        REVENDRETH = 1024,
+        SCHOLOMANCE = 1025,
+        SPACE = 1026,
+        STORMWIND = 1027,
+        TAVERNS_OF_TIME = 1028,
+        THE_BARRENS = 1029,
+        THE_LOST_CITY = 1030,
+        THE_SUNKEN_CITY = 1031,
+        TIME_TRAVEL = 1032,
+        TITANS = 1033,
+        TROLL = 1034,
+        TUTORIAL = 1035,
+        ULDUM = 1036,
+        VANILLA = 1037,
+        WHIZBANGS_WORKSHOP = 1038,
+        WILD_WEST = 1039,
+        WONDERS = 1040,
+        YEAR_OF_THE_DRAGON = 1041,}
 
     public enum TAG_RARITY
     {
